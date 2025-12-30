@@ -1,0 +1,32 @@
+import React, { createContext, useContext, useState, ReactNode } from 'react';
+
+interface BookingContextType {
+  bookings: any[];
+  addBooking: (booking: any) => void;
+}
+
+const BookingContext = createContext<BookingContextType | undefined>(undefined);
+
+export const BookingProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [bookings, setBookings] = useState<any[]>([]);
+
+  const addBooking = (booking: any) => {
+    setBookings(prev => [...prev, booking]);
+  };
+
+  return (
+    <BookingContext.Provider value={{ bookings, addBooking }}>
+      {children}
+    </BookingContext.Provider>
+  );
+};
+
+export const useBooking = () => {
+  const context = useContext(BookingContext);
+  if (!context) {
+    throw new Error('useBooking must be used within a BookingProvider');
+  }
+  return context;
+};
+
+export default BookingProvider;
